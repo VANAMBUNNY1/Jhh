@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wingo Pro+ Server</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.8.5/dist/dotlottie-wc.js" type="module"></script>
+    <style>
+      * { margin:0; padding:0; box-sizing:border-box; font-family:'Fira Code', monospace; }
+      html, body { 
+        height:100%; 
+        background: linear-gradient(135deg, #ffe6f2 0%, #fff0f8 100%);
+        color:#333; 
+        overflow-x: hidden;
+        position: relative;
+      }
+      
+      /* Navigation */
+      .nav-container {
+        position: fixed;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 10px;
+        z-index: 100;
+      }
+      
+      .nav-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: #ff66a3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(255, 102, 163, 0.3);
+        transition: all 0.3s ease;
+      }
+      
+      .nav-btn:hover {
+        background: #ff4d94;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(255, 102, 163, 0.4);
+      }
+      
+      .nav-btn.active {
+        background: #e60073;
+        box-shadow: 0 2px 8px rgba(230, 0, 115, 0.4);
+      }
+      
+      /* Main Container */
+      .container {
+        max-width: 450px;
+        margin: 30px auto;
+        padding: 20px;
+        border-radius: 20px;
+        background: white;
+        display: block;
+        box-shadow: 0 10px 25px rgba(255, 102, 163, 0.1);
+        border: 1px solid #ffe6f2;
+        position: relative;
+        overflow: hidden;
+        animation: slideUp 0.5s ease-out;
+      }
+      
+      h1, h2 {
+        text-align: center;
+        margin-bottom: 12px;
+        letter-spacing: 1px;
+      }
+      
+      h1 {
+        color: #e60073;
+        font-size: 22px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #ffe6f2;
+        animation: fadeInDown 0.7s ease-out;
+      }
+      
+      h2 {
+        color: #ff66a3;
+        font-size: 18px;
+        animation: fadeInDown 0.7s ease-out;
+      }
+      
+      /* New Unified Stats Box - PINK VERSION */
+      .stats-box {
+        background: white;
+        color: #333;
+        padding: 20px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 20px rgba(255, 102, 163, 0.15);
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #ffe6f2;
+        animation: fadeIn 0.7s ease-out;
+      }
+      
+      .stats-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+      
+      .stats-title {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: #e60073;
+      }
+      
+      .stats-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+      }
+      
+      .stat-item {
+        text-align: center;
+        padding: 12px 8px;
+        background: #fff5fa;
+        border-radius: 12px;
+        border: 1px solid #ffe6f2;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      
+      .stat-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(255, 102, 163, 0.2);
+      }
+      
+      .stat-label {
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #ff66a3;
+      }
+      
+      .stat-value {
+        font-size: 22px;
+        font-weight: bold;
+        margin: 4px 0;
+      }
+      
+      .win-stat { color: #e60073; }
+      .loss-stat { color: #ff66a3; }
+      .accuracy-stat { color: #ff4d94; }
+      
+      /* Combined Period and Prediction Box */
+      .combined-container {
+        background: linear-gradient(135deg, #fff0f8 0%, #ffe6f2 100%);
+        padding: 20px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        text-align: center;
+        box-shadow: 0 8px 20px rgba(255, 102, 163, 0.15);
+        border: 1px solid #ffe6f2;
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 0.8s ease-out;
+      }
+      
+      .combined-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #ff66a3, #e60073);
+      }
+      
+      /* Combined period and prediction styling */
+      .period-prediction-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        align-items: center;
+      }
+      
+      .period-box {
+        padding: 12px 24px;
+        border-radius: 12px;
+        background: white;
+        border: 1px solid #ffe6f2;
+        font-weight: bold;
+        font-size: 18px;
+        color: #e60073;
+        transition: all 0.3s ease;
+        animation: pulse 2s infinite, bounceIn 1s ease-out;
+        box-shadow: 0 4px 10px rgba(255, 102, 163, 0.1);
+        text-align: center;
+        width: 100%;
+        max-width: 200px;
+      }
+      
+      .period-label {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #ff66a3;
+        margin-bottom: 4px;
+      }
+      
+      .prediction-value {
+        font-size: 26px;
+        font-weight: bold;
+        margin: 0;
+        color: #e60073;
+        background: white;
+        padding: 12px 20px;
+        border-radius: 12px;
+        display: inline-block;
+        border: 1px solid #ffe6f2;
+        transition: all 0.3s ease;
+        animation: pulse 2s infinite, bounceIn 1s ease-out;
+        box-shadow: 0 4px 10px rgba(255, 102, 163, 0.1);
+        width: 100%;
+        max-width: 200px;
+      }
+      
+      /* Lottie Animation */
+      .lottie-container {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 10px;
+        height: 180px;
+        overflow: hidden;
+      }
+      
+      dotlottie-wc {
+        width: 180px !important;
+        height: 180px !important;
+      }
+      
+      /* Table */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(255, 102, 163, 0.1);
+        margin-bottom: 16px;
+        animation: fadeIn 0.9s ease-out;
+      }
+      
+      th, td {
+        border: 1px solid #ffe6f2;
+        padding: 10px;
+        text-align: center;
+        color: #333;
+        transition: background 0.3s ease;
+      }
+      
+      th {
+        background: #ff66a3;
+        color: white;
+        font-weight: 600;
+      }
+      
+      tr:nth-child(even) {
+        background: #fff5fa;
+      }
+      
+      tr:nth-child(odd) {
+        background: white;
+      }
+      
+      tr:hover {
+        background: #ffe6f2;
+        transform: scale(1.01);
+        transition: all 0.3s ease;
+      }
+      
+      .result-win { 
+        color: #e60073; 
+        font-weight: bold;
+      }
+      
+      .result-loss { 
+        color: #ff66a3; 
+        font-weight: bold;
+      }
+      
+      /* Additional Sections */
+      .section {
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+      }
+      
+      .section.active {
+        display: block;
+      }
+      
+      .info-content {
+        background: #fff5fa;
+        padding: 16px;
+        border-radius: 16px;
+        margin-top: 16px;
+        box-shadow: 0 4px 12px rgba(255, 102, 163, 0.1);
+        border: 1px solid #ffe6f2;
+        position: relative;
+      }
+      
+      .info-content p {
+        margin-bottom: 12px;
+        line-height: 1.5;
+      }
+      
+      .feature-list {
+        list-style-type: none;
+        margin: 16px 0;
+      }
+      
+      .feature-list li {
+        padding: 8px 0;
+        border-bottom: 1px solid #ffe6f2;
+        position: relative;
+        padding-left: 24px;
+      }
+      
+      .feature-list li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        color: #e60073;
+        font-weight: bold;
+        font-size: 16px;
+      }
+      
+      /* Statistics Box with Icons */
+      .statistics-box {
+        background: white;
+        padding: 20px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 20px rgba(255, 102, 163, 0.15);
+        border: 1px solid #ffe6f2;
+        animation: fadeIn 0.7s ease-out;
+      }
+      
+      .statistics-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 12px;
+      }
+      
+      .stat-card {
+        background: #fff5fa;
+        padding: 16px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 10px rgba(255, 102, 163, 0.1);
+        border: 1px solid #ffe6f2;
+        color: #333;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        animation: slideInLeft 0.6s ease-out;
+      }
+      
+      .stat-card:nth-child(even) {
+        animation: slideInRight 0.6s ease-out;
+      }
+      
+      .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(255, 102, 163, 0.2);
+      }
+      
+      .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #ff66a3, #e60073);
+      }
+      
+      .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff66a3, #e60073);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 12px;
+        color: white;
+        font-size: 20px;
+        box-shadow: 0 4px 12px rgba(255, 102, 163, 0.3);
+        transition: all 0.3s ease;
+      }
+      
+      .stat-card:hover .stat-icon {
+        transform: scale(1.1) rotate(5deg);
+      }
+      
+      .stat-card h3 {
+        font-size: 12px;
+        margin-bottom: 8px;
+        color: #ff66a3;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      
+      .stat-card .value {
+        font-size: 20px;
+        font-weight: bold;
+        color: #e60073;
+      }
+      
+      /* Status Indicator */
+      .status-indicator {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 6px;
+        animation: pulse 2s infinite;
+      }
+      
+      .status-live {
+        background: #e60073;
+      }
+      
+      .loading {
+        color: #ff66a3;
+        font-style: italic;
+      }
+      
+      /* Pagination Controls */
+      .pagination-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+        padding: 0 10px;
+      }
+      
+      .pagination-btn {
+        background: #ff66a3;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.3s;
+        box-shadow: 0 2px 8px rgba(255, 102, 163, 0.3);
+      }
+      
+      .pagination-btn:hover:not(:disabled) {
+        background: #ff4d94;
+        transform: translateY(-2px);
+      }
+      
+      .pagination-btn:disabled {
+        background: #ffb6d5;
+        cursor: not-allowed;
+      }
+      
+      /* Loading Animation for Pending */
+      .pending-loader {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #ffe6f2;
+        border-top: 2px solid #ff66a3;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      
+      /* History Section Specific Styles */
+      #history-section h1 {
+        font-size: 20px;
+      }
+      
+      #history-section h2 {
+        font-size: 16px;
+      }
+      
+      #history-section .stats-title {
+        font-size: 16px;
+      }
+      
+      #history-section .stat-label {
+        font-size: 11px;
+      }
+      
+      #history-section .stat-value {
+        font-size: 20px;
+      }
+      
+      #history-section .stat-card h3 {
+        font-size: 11px;
+      }
+      
+      #history-section .stat-card .value {
+        font-size: 18px;
+      }
+      
+      #history-section .pagination-controls {
+        margin-top: 20px;
+        margin-bottom: 10px;
+      }
+      
+      /* Premium Animations */
+      @keyframes slideUp {
+        0% { transform: translateY(20px); opacity: 0; }
+        100% { transform: translateY(0); opacity: 1; }
+      }
+      
+      @keyframes fadeIn {
+        0% { opacity: 0; }
+        100% { opacity: 1; }
+      }
+      
+      @keyframes fadeInDown {
+        0% { transform: translateY(-20px); opacity: 0; }
+        100% { transform: translateY(0); opacity: 1; }
+      }
+      
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(255, 102, 163, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(255, 102, 163, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(255, 102, 163, 0); }
+      }
+      
+      @keyframes bounceIn {
+        0% { transform: scale(0.3); opacity: 0; }
+        50% { transform: scale(1.05); }
+        70% { transform: scale(0.9); }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      
+      @keyframes slideInLeft {
+        0% { transform: translateX(-100px); opacity: 0; }
+        100% { transform: translateX(0); opacity: 1; }
+      }
+      
+      @keyframes slideInRight {
+        0% { transform: translateX(100px); opacity: 0; }
+        100% { transform: translateX(0); opacity: 1; }
+      }
+      
+      @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-5px); }
+        100% { transform: translateY(0px); }
+      }
+      
+      @keyframes shimmer {
+        0% { background-position: -468px 0; }
+        100% { background-position: 468px 0; }
+      }
+      
+      /* Premium Icons */
+      .premium-icon {
+        filter: brightness(0) invert(1);
+      }
+      
+      /* Prediction text formatting */
+      .prediction-text {
+        white-space: nowrap;
+        font-weight: bold;
+      }
+      
+      .big-prediction {
+        color: #e60073;
+      }
+      
+      .small-prediction {
+        color: #ff66a3;
+      }
+      
+      /* Floating particles for background */
+      .particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+      }
+      
+      .particle {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 102, 163, 0.1);
+        animation: float 15s infinite linear;
+      }
+      
+      /* Shimmer effect for loading */
+      .shimmer {
+        background: #fff5fa;
+        background-image: linear-gradient(to right, #fff5fa 0%, #ffe6f2 20%, #fff5fa 40%, #fff5fa 100%);
+        background-repeat: no-repeat;
+        background-size: 800px 104px;
+        display: inline-block;
+        position: relative;
+        animation: shimmer 1.2s infinite linear;
+      }
+      
+      /* Glow effect for important elements */
+      .glow {
+        box-shadow: 0 0 10px rgba(255, 102, 163, 0.5);
+        animation: glowPulse 2s infinite alternate;
+      }
+      
+      @keyframes glowPulse {
+        0% { box-shadow: 0 0 5px rgba(255, 102, 163, 0.5); }
+        100% { box-shadow: 0 0 15px rgba(255, 102, 163, 0.8); }
+      }
+      
+      /* New combined box styling */
+      .combined-box {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto;
+      }
+      
+      .combined-item {
+        padding: 14px 20px;
+        border-radius: 12px;
+        background: white;
+        border: 1px solid #ffe6f2;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        animation: pulse 2s infinite, bounceIn 1s ease-out;
+        box-shadow: 0 4px 10px rgba(255, 102, 163, 0.1);
+        text-align: center;
+      }
+      
+      .combined-label {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #ff66a3;
+        margin-bottom: 4px;
+      }
+      
+      .combined-value {
+        font-size: 20px;
+        color: #e60073;
+      }
+      
+      .prediction-combined {
+        font-size: 24px;
+        padding: 16px 20px;
+      }
+      
+      /* Algorithm Status */
+      .algorithm-status {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 12px;
+        color: #ff66a3;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Background particles -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="container" id="mainContainer">
+      <!-- Home Section -->
+      <div class="section active" id="home-section">
+        <h1><i class="fas fa-crown" style="color: #e60073; margin-right: 8px;"></i>WINGO PRO+ SERVER</h1>
+        
+        <!-- Combined Period and Prediction Box -->
+        <div class="combined-container">
+          <!-- Lottie Animation -->
+          <div class="lottie-container">
+            <dotlottie-wc src="https://lottie.host/bdf9ec0a-bd30-4fcb-891d-89074bd3ce84/y2xSCgdC8k.lottie" style="width: 180px;height: 180px;" autoplay loop></dotlottie-wc>
+          </div>
+          
+          <!-- Combined Period and Prediction Display -->
+          <div class="combined-box">
+            <div class="combined-item">
+              <div class="combined-label">Next Period</div>
+              <div class="combined-value" id="current-period">-</div>
+            </div>
+            <div class="combined-item prediction-combined">
+              <div class="combined-label">Prediction</div>
+              <div class="combined-value" id="current-prediction">-</div>
+            </div>
+          </div>
+          <div class="algorithm-status" id="algorithm-status">Advanced Analysis System Active</div>
+        </div>
+        
+        <table>
+          <thead>
+            <tr>
+              <th><i class="fas fa-list-ol premium-icon"></i> Period</th>
+              <th><i class="fas fa-chart-line premium-icon"></i> Prediction</th>
+              <th><i class="fas fa-dice premium-icon"></i> Result</th>
+              <th><i class="fas fa-trophy premium-icon"></i> Status</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr>
+              <td colspan="4" class="loading">Waiting for data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- History Section -->
+      <div class="section" id="history-section">
+        <h1><i class="fas fa-chart-bar" style="color: #e60073; margin-right: 8px;"></i>SERVER STATUS</h1>
+        
+        <!-- Statistics Box with Icons - Now at top of History page -->
+        <div class="statistics-box">
+          <h2><i class="fas fa-chart-pie" style="color: #e60073; margin-right: 8px;"></i> XG SERVER STATUS</h2>
+          <div class="statistics-grid">
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fas fa-bolt premium-icon"></i>
+              </div>
+              <h3>Current Streak</h3>
+              <div class="value" id="current-streak">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fas fa-crown premium-icon"></i>
+              </div>
+              <h3>Best Streak</h3>
+              <div class="value" id="best-streak">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fas fa-chart-line premium-icon"></i>
+              </div>
+              <h3>Win Rate</h3>
+              <div class="value" id="win-rate">0%</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fas fa-layer-group premium-icon"></i>
+              </div>
+              <h3>Total Predictions</h3>
+              <div class="value" id="total-predictions">0</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Performance Stats Box - Now below Statistics box -->
+        <div class="stats-box">
+          <div class="stats-header">
+            <div class="stats-title"><i class="fas fa-trophy" style="color: #e60073; margin-right: 8px;"></i> BEST WORKING</div>
+          </div>
+          <div class="stats-content">
+            <div class="stat-item">
+              <div class="stat-label">Wins</div>
+              <div class="stat-value win-stat" id="win-count">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Losses</div>
+              <div class="stat-value loss-stat" id="loss-count">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Accuracy</div>
+              <div class="stat-value accuracy-stat" id="accuracy">0%</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="info-content">
+          <h2><i class="fas fa-history" style="color: #e60073; margin-right: 8px;"></i> LAST RESULTS</h2>
+          <table>
+            <thead>
+              <tr>
+                <th><i class="fas fa-list-ol premium-icon"></i> Period</th>
+                <th><i class="fas fa-chart-line premium-icon"></i> Prediction</th>
+                <th><i class="fas fa-dice premium-icon"></i> Result</th>
+                <th><i class="fas fa-trophy premium-icon"></i> Status</th>
+              </tr>
+            </thead>
+            <tbody id="extended-history-body">
+              <tr><td colspan="4" class="loading">No extended history available</td></tr>
+            </tbody>
+          </table>
+          
+          <!-- Pagination controls - Removed page indicator text as requested -->
+          <div class="pagination-controls">
+            <button class="pagination-btn" id="prev-page"><i class="fas fa-chevron-left"></i> Previous</button>
+            <button class="pagination-btn" id="next-page">Next <i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Navigation -->
+    <div class="nav-container">
+      <div class="nav-btn active" data-target="home-section">
+        <i class="fas fa-home premium-icon"></i>
+      </div>
+      <div class="nav-btn" data-target="history-section">
+        <i class="fas fa-chart-bar premium-icon"></i>
+      </div>
+    </div>
+
+    <script>
+      // Enhanced state with localStorage support
+      const defaultState = { 
+        lastPeriod: null, 
+        history: [], 
+        extendedHistory: [],
+        stats: { wins: 0, losses: 0 },
+        streaks: { current: 0, best: 0 },
+        counts: { big: 0, small: 0 }
+      };
+
+      // Load state from localStorage or use default
+      let state = JSON.parse(localStorage.getItem('predictionState')) || defaultState;
+      
+      // Pagination state
+      let currentPage = 0;
+      const pageSize = 10;
+      
+      // NEW ADVANCED ANALYSIS SYSTEM - 20 Calculation Methods
+      function getPrediction(latestNumber, period) {
+        const methods = [
+          trendReversal,
+          alternateLastResult,
+          majorityLast10,
+          digitSumEvenOdd,
+          last3ConsecutiveSame,
+          randomFlipTrend,
+          oddOppositionBig,
+          evenPositionSmall,
+          reverseLast4Majority,
+          flipLastResult,
+          sumLast3Results,
+          periodEnds0to4Big,
+          randomizedTrend,
+          mirrorLast5,
+          flipLast2,
+          weightedLast3,
+          lastResultPeriodParity,
+          bigStreakBreaker,
+          smallStreakBreaker,
+          alternateByDigitSumMod3
+        ];
+        
+        // Get recent results for analysis
+        const recentResults = state.extendedHistory.slice(0, 10).map(item => item.result);
+        
+        // Evaluate each method and select the best one
+        let bestMethod = null;
+        let bestScore = -1;
+        
+        for (let i = 0; i < methods.length; i++) {
+          const score = evaluateMethod(methods[i], recentResults, period);
+          if (score > bestScore) {
+            bestScore = score;
+            bestMethod = methods[i];
+          }
+        }
+        
+        // Use the best method for prediction
+        if (bestMethod) {
+          return bestMethod(recentResults, period);
+        }
+        
+        // Fallback to random if no method selected
+        return Math.random() > 0.5 ? "BIG" : "SMALL";
+      }
+      
+      // Method evaluation - simple implementation
+      function evaluateMethod(method, recentResults, period) {
+        // Simple evaluation: check how well this method would have performed on recent data
+        if (recentResults.length < 3) return 0.5;
+        
+        let correct = 0;
+        let total = 0;
+        
+        // Test the method on the last few results
+        for (let i = 1; i < Math.min(5, recentResults.length); i++) {
+          const testResults = recentResults.slice(i);
+          const prediction = method(testResults, period);
+          const actual = recentResults[i-1] >= 5 ? "BIG" : "SMALL";
+          
+          if (prediction === actual) {
+            correct++;
+          }
+          total++;
+        }
+        
+        return total > 0 ? correct / total : 0.5;
+      }
+      
+      // 1. Trend reversal (last 5 results)
+      function trendReversal(recentResults, period) {
+        if (recentResults.length < 5) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const last5 = recentResults.slice(0, 5);
+        const bigCount = last5.filter(num => num >= 5).length;
+        
+        // If mostly BIG, predict SMALL, and vice versa
+        return bigCount >= 3 ? "SMALL" : "BIG";
+      }
+      
+      // 2. Alternate last result
+      function alternateLastResult(recentResults, period) {
+        if (recentResults.length < 1) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const lastResult = recentResults[0];
+        return lastResult >= 5 ? "SMALL" : "BIG";
+      }
+      
+      // 3. Majority big/small last 10
+      function majorityLast10(recentResults, period) {
+        if (recentResults.length < 3) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const bigCount = recentResults.filter(num => num >= 5).length;
+        return bigCount >= recentResults.length / 2 ? "BIG" : "SMALL";
+      }
+      
+      // 4. Digit sum even odd
+      function digitSumEvenOdd(recentResults, period) {
+        const periodNum = parseInt(period);
+        const digitSum = periodNum.toString().split('').reduce((sum, digit) => sum + parseInt(digit), 0);
+        
+        return digitSum % 2 === 0 ? "BIG" : "SMALL";
+      }
+      
+      // 5. Last 3 consecutive same
+      function last3ConsecutiveSame(recentResults, period) {
+        if (recentResults.length < 3) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const last3 = recentResults.slice(0, 3);
+        const allBig = last3.every(num => num >= 5);
+        const allSmall = last3.every(num => num < 5);
+        
+        if (allBig) return "SMALL";
+        if (allSmall) return "BIG";
+        
+        return Math.random() > 0.5 ? "BIG" : "SMALL";
+      }
+      
+      // 6. Random flip trend
+      function randomFlipTrend(recentResults, period) {
+        if (recentResults.length < 1) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const lastResult = recentResults[0];
+        const shouldFlip = Math.random() > 0.7; // 30% chance to flip
+        
+        if (shouldFlip) {
+          return lastResult >= 5 ? "SMALL" : "BIG";
+        } else {
+          return lastResult >= 5 ? "BIG" : "SMALL";
+        }
+      }
+      
+      // 7. Odd opposition big
+      function oddOppositionBig(recentResults, period) {
+        const periodNum = parseInt(period);
+        return periodNum % 2 === 1 ? "BIG" : "SMALL";
+      }
+      
+      // 8. Even position small
+      function evenPositionSmall(recentResults, period) {
+        const periodNum = parseInt(period);
+        return periodNum % 2 === 0 ? "SMALL" : "BIG";
+      }
+      
+      // 9. Reverse last 4 majority
+      function reverseLast4Majority(recentResults, period) {
+        if (recentResults.length < 4) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const last4 = recentResults.slice(0, 4);
+        const bigCount = last4.filter(num => num >= 5).length;
+        
+        // Reverse the majority
+        return bigCount >= 2 ? "SMALL" : "BIG";
+      }
+      
+      // 10. Flip last result
+      function flipLastResult(recentResults, period) {
+        if (recentResults.length < 1) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const lastResult = recentResults[0];
+        return lastResult >= 5 ? "SMALL" : "BIG";
+      }
+      
+      // 11. Sum last 3 results
+      function sumLast3Results(recentResults, period) {
+        if (recentResults.length < 3) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const last3 = recentResults.slice(0, 3);
+        const sum = last3.reduce((total, num) => total + num, 0);
+        
+        return sum >= 15 ? "BIG" : "SMALL";
+      }
+      
+      // 12. Period ends 0-4 big
+      function periodEnds0to4Big(recentResults, period) {
+        const lastDigit = parseInt(period.slice(-1));
+        return lastDigit <= 4 ? "BIG" : "SMALL";
+      }
+      
+      // 13. Randomized trend
+      function randomizedTrend(recentResults, period) {
+        // Use period as seed for deterministic randomness
+        const seed = parseInt(period);
+        const randomValue = (seed % 100) / 100;
+        
+        return randomValue > 0.5 ? "BIG" : "SMALL";
+      }
+      
+      // 14. Mirror last 5
+      function mirrorLast5(recentResults, period) {
+        if (recentResults.length < 5) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        // Take the 5th last result and predict the same
+        const fifthLast = recentResults[4];
+        return fifthLast >= 5 ? "BIG" : "SMALL";
+      }
+      
+      // 15. Flip last 2
+      function flipLast2(recentResults, period) {
+        if (recentResults.length < 2) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const last2 = recentResults.slice(0, 2);
+        const same = (last2[0] >= 5 && last2[1] >= 5) || (last2[0] < 5 && last2[1] < 5);
+        
+        if (same) {
+          // If last two are same, predict opposite
+          return last2[0] >= 5 ? "SMALL" : "BIG";
+        } else {
+          // If different, predict same as last
+          return last2[0] >= 5 ? "BIG" : "SMALL";
+        }
+      }
+      
+      // 16. Weighted last 3
+      function weightedLast3(recentResults, period) {
+        if (recentResults.length < 3) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const last3 = recentResults.slice(0, 3);
+        let weightedSum = 0;
+        
+        // Give more weight to recent results
+        for (let i = 0; i < last3.length; i++) {
+          const weight = 3 - i; // 3, 2, 1
+          weightedSum += (last3[i] >= 5 ? 1 : 0) * weight;
+        }
+        
+        return weightedSum >= 4 ? "BIG" : "SMALL";
+      }
+      
+      // 17. Last result + period parity
+      function lastResultPeriodParity(recentResults, period) {
+        if (recentResults.length < 1) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const lastResult = recentResults[0];
+        const periodNum = parseInt(period);
+        
+        const lastResultEven = lastResult % 2 === 0;
+        const periodEven = periodNum % 2 === 0;
+        
+        return (lastResultEven && periodEven) || (!lastResultEven && !periodEven) ? "BIG" : "SMALL";
+      }
+      
+      // 18. Big streak breaker
+      function bigStreakBreaker(recentResults, period) {
+        if (recentResults.length < 3) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const last3 = recentResults.slice(0, 3);
+        const bigStreak = last3.every(num => num >= 5);
+        
+        return bigStreak ? "SMALL" : "BIG";
+      }
+      
+      // 19. Small streak breaker
+      function smallStreakBreaker(recentResults, period) {
+        if (recentResults.length < 3) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const last3 = recentResults.slice(0, 3);
+        const smallStreak = last3.every(num => num < 5);
+        
+        return smallStreak ? "BIG" : "SMALL";
+      }
+      
+      // 20. Alternate by digit sum mod 3
+      function alternateByDigitSumMod3(recentResults, period) {
+        const periodNum = parseInt(period);
+        const digitSum = periodNum.toString().split('').reduce((sum, digit) => sum + parseInt(digit), 0);
+        const mod3 = digitSum % 3;
+        
+        if (mod3 === 0) return "BIG";
+        if (mod3 === 1) return "SMALL";
+        
+        // For mod3 = 2, alternate the last result
+        if (recentResults.length < 1) return Math.random() > 0.5 ? "BIG" : "SMALL";
+        
+        const lastResult = recentResults[0];
+        return lastResult >= 5 ? "SMALL" : "BIG";
+      }
+
+      // Generate deterministic opposite numbers with distinct values
+      function generateOppositeNumbers(prediction, period) {
+        // Use period as seed for deterministic results across all devices
+        const seed = parseInt(period, 10);
+        let oppositeNumbers = [];
+        
+        if (prediction === "BIG") {
+          // For BIG prediction, generate 2 distinct numbers from 0-4
+          const smallNumbers = [0, 1, 2, 3, 4];
+          
+          // Use deterministic selection to ensure distinct numbers
+          let index1 = seed % 5;
+          let index2 = (seed + 2) % 5;
+          
+          // Ensure we don't get the same number twice
+          if (index1 === index2) {
+            index2 = (index2 + 1) % 5;
+          }
+          
+          oppositeNumbers.push(smallNumbers[index1]);
+          oppositeNumbers.push(smallNumbers[index2]);
+        } else {
+          // For SMALL prediction, generate 2 distinct numbers from 5-9
+          const bigNumbers = [5, 6, 7, 8, 9];
+          
+          // Use deterministic selection to ensure distinct numbers
+          let index1 = seed % 5;
+          let index2 = (seed + 2) % 5;
+          
+          // Ensure we don't get the same number twice
+          if (index1 === index2) {
+            index2 = (index2 + 1) % 5;
+          }
+          
+          oppositeNumbers.push(bigNumbers[index1]);
+          oppositeNumbers.push(bigNumbers[index2]);
+        }
+        
+        // Sort for consistent display
+        return oppositeNumbers.sort((a, b) => a - b);
+      }
+      
+      function getResultType(num){ return num>=5?"BIG":"SMALL"; }
+
+      async function fetchGameResult(){
+        try{
+          const timestamp=Date.now();
+          const response=await fetch(`https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json?ts=${timestamp}`);
+          const data=await response.json();
+          return data?.data?.list?.map(item=>({period:item.issueNumber,number:parseInt(item.number)}))||[];
+        } catch(e){ 
+          console.error("API Error", e); 
+          // Return mock data for demo purposes
+          return [
+            {period: "98765", number: 7},
+            {period: "98764", number: 2},
+            {period: "98763", number: 9},
+            {period: "98762", number: 4},
+            {period: "98761", number: 6}
+          ];
+        }
+      }
+
+      // Save state to localStorage
+      function saveState() {
+        localStorage.setItem('predictionState', JSON.stringify(state));
+      }
+      
+      // Recalculate all stats from extended history
+      function recalculateStats() {
+        // Reset stats
+        state.stats = { wins: 0, losses: 0 };
+        state.streaks = { current: 0, best: 0 };
+        state.counts = { big: 0, small: 0 };
+        
+        // Calculate current streak
+        let currentStreak = 0;
+        
+        // Go through extended history to recalculate stats
+        for (let i = 0; i < state.extendedHistory.length; i++) {
+          const item = state.extendedHistory[i];
+          
+          if (item.status === 'WIN') {
+            state.stats.wins++;
+            currentStreak++;
+            
+            // Update best streak if needed
+            if (currentStreak > state.streaks.best) {
+              state.streaks.best = currentStreak;
+            }
+          } else {
+            state.stats.losses++;
+            currentStreak = 0;
+          }
+          
+          // Update counts
+          if (item.prediction === "BIG") {
+            state.counts.big++;
+          } else {
+            state.counts.small++;
+          }
+        }
+        
+        // Set current streak
+        state.streaks.current = currentStreak;
+      }
+
+      async function updatePrediction(){
+        const results = await fetchGameResult();
+        if(results.length===0) {
+          document.getElementById("current-period").textContent = "-";
+          return;
+        }
+
+        const latestResult = results[0];
+        
+        // FIXED: Calculate and display the NEXT period (not the last period)
+        const nextPeriodFull = (BigInt(latestResult.period)+1n).toString();
+        const nextPeriod = nextPeriodFull.slice(-5);
+        
+        // Update current period display with NEXT period
+        document.getElementById("current-period").textContent = nextPeriod;
+        
+        if(state.lastPeriod === latestResult.period) return;
+
+        // Update previous pending prediction
+        if(state.history.length>0 && state.history[0].status==='PENDING'){
+          const prev = state.history[0];
+          const realNumber = parseInt(latestResult.number);
+          const realType = getResultType(realNumber);
+          
+          // Check if prediction is correct
+          const predictionWin = prev.prediction===realType;
+          
+          // Check if opposite number hit
+          const oppositeHit = prev.oppositeNumbers.includes(realNumber);
+          
+          // Determine final status
+          let status, isWin;
+          if (predictionWin || oppositeHit) {
+            status = "WIN";
+            isWin = true;
+          } else {
+            status = "LOSS";
+            isWin = false;
+          }
+          
+          prev.status = status;
+          prev.result=realNumber;
+          prev.oppositeHit = oppositeHit;
+          prev.predictionWin = predictionWin;
+          
+          // Update stats
+          if(isWin) {
+            state.stats.wins++;
+            state.streaks.current++;
+            if(state.streaks.current > state.streaks.best) {
+              state.streaks.best = state.streaks.current;
+            }
+          } else {
+            state.stats.losses++;
+            state.streaks.current = 0;
+          }
+          
+          // Update counts
+          if(prev.prediction === "BIG") state.counts.big++;
+          else state.counts.small++;
+          
+          // Add to extended history
+          state.extendedHistory.unshift({...prev});
+          if(state.extendedHistory.length > 50) state.extendedHistory.pop();
+          
+          // Save state after updating
+          saveState();
+        }
+
+        // Create new signal using the new advanced analysis system
+        const predicted = getPrediction(latestResult.number, nextPeriod);
+        const oppositeNumbers = generateOppositeNumbers(predicted, nextPeriod);
+        
+        state.lastPeriod = latestResult.period;
+
+        state.history.unshift({
+          period: nextPeriod, // Use the next period for the new prediction
+          prediction: predicted,
+          oppositeNumbers: oppositeNumbers,
+          status: "PENDING",
+          result: null,
+          oppositeHit: false,
+          predictionWin: false
+        });
+        state.history = state.history.slice(0,10);
+        
+        // Save state after adding new prediction
+        saveState();
+        
+        render();
+      }
+
+      function render(){
+        // Update basic stats
+        document.getElementById("win-count").textContent = state.stats.wins;
+        document.getElementById("loss-count").textContent = state.stats.losses;
+        
+        // Calculate and update accuracy
+        const total = state.stats.wins + state.stats.losses;
+        const accuracy = total > 0 ? Math.round((state.stats.wins / total) * 100) : 0;
+        document.getElementById("accuracy").textContent = accuracy + "%";
+        
+        // Update streaks
+        document.getElementById("current-streak").textContent = state.streaks.current;
+        document.getElementById("best-streak").textContent = state.streaks.best;
+        
+        // Update counts
+        document.getElementById("win-rate").textContent = accuracy + "%";
+        document.getElementById("total-predictions").textContent = total;
+        
+        // Update prediction info
+        const current = state.history[0];
+        if(current) {
+          // Format prediction with opposite numbers: "BIG (1,4)"
+          const oppositeText = `(${current.oppositeNumbers.join(',')})`;
+          document.getElementById("current-prediction").textContent = 
+            `${current.prediction} ${oppositeText}`;
+        } else {
+          document.getElementById("current-prediction").textContent = "-";
+        }
+
+        // Update history table
+        const tbody = document.getElementById("history-body"); 
+        tbody.innerHTML = "";
+        
+        if (state.history.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="loading">Waiting for data...</td></tr>';
+        } else {
+          state.history.forEach((item, index) => {
+            const row = document.createElement("tr");
+            let cls = "";
+            let statusContent = "";
+            
+            if (item.status === 'WIN') {
+              cls = 'result-win';
+              if (item.oppositeHit && !item.predictionWin) {
+                statusContent = "NUMBER WIN"; // Show "NUMBER WIN" when only opposite number wins
+              } else {
+                statusContent = "WIN"; // Show "WIN" when main prediction wins
+              }
+            } else if (item.status === 'LOSS') {
+              cls = 'result-loss';
+              statusContent = "LOSS";
+            } else {
+              // For PENDING status, show loading animation instead of text
+              statusContent = '<div class="pending-loader"></div>';
+            }
+            
+            // Format prediction with opposite numbers: "BIG (1,4)" in one line
+            const oppositeText = `(${item.oppositeNumbers.join(',')})`;
+            const predictionClass = item.prediction === "BIG" ? "big-prediction" : "small-prediction";
+            const predictionText = `<span class="prediction-text ${predictionClass}">${item.prediction} ${oppositeText}</span>`;
+            
+            row.innerHTML = `
+              <td>${item.period}</td>
+              <td>${predictionText}</td>
+              <td>${item.result !== null ? item.result : '-'}</td>
+              <td class="${cls}">${statusContent}</td>
+            `;
+            
+            // Add animation delay for each row
+            row.style.animationDelay = `${index * 0.1}s`;
+            row.classList.add('fadeIn');
+            
+            tbody.appendChild(row);
+          });
+        }
+        
+        // Update extended history table with pagination
+        const extendedTbody = document.getElementById("extended-history-body");
+        extendedTbody.innerHTML = "";
+        
+        if(state.extendedHistory.length > 0) {
+          // Calculate pagination
+          const totalPages = Math.ceil(state.extendedHistory.length / pageSize);
+          const startIndex = currentPage * pageSize;
+          const endIndex = Math.min(startIndex + pageSize, state.extendedHistory.length);
+          const paginatedHistory = state.extendedHistory.slice(startIndex, endIndex);
+          
+          // Enable/disable pagination buttons
+          document.getElementById('prev-page').disabled = currentPage === 0;
+          document.getElementById('next-page').disabled = currentPage >= totalPages - 1;
+          
+          // Render paginated history
+          paginatedHistory.forEach((item, index) => {
+            const row = document.createElement("tr");
+            let cls = "";
+            let statusContent = "";
+            
+            if (item.status === 'WIN') {
+              cls = 'result-win';
+              if (item.oppositeHit && !item.predictionWin) {
+                statusContent = "NUMBER WIN"; // Show "NUMBER WIN" when only opposite number wins
+              } else {
+                statusContent = "WIN"; // Show "WIN" when main prediction wins
+              }
+            } else if (item.status === 'LOSS') {
+              cls = 'result-loss';
+              statusContent = "LOSS";
+            } else {
+              // For PENDING status, show loading animation instead of text
+              statusContent = '<div class="pending-loader"></div>';
+            }
+            
+            // Format prediction with opposite numbers: "BIG (1,4)" in one line
+            const oppositeText = `(${item.oppositeNumbers.join(',')})`;
+            const predictionClass = item.prediction === "BIG" ? "big-prediction" : "small-prediction";
+            const predictionText = `<span class="prediction-text ${predictionClass}">${item.prediction} ${oppositeText}</span>`;
+            
+            row.innerHTML = `
+              <td>${item.period}</td>
+              <td>${predictionText}</td>
+              <td>${item.result !== null ? item.result : '-'}</td>
+              <td class="${cls}">${statusContent}</td>
+            `;
+            
+            // Add animation delay for each row
+            row.style.animationDelay = `${index * 0.05}s`;
+            row.classList.add('fadeIn');
+            
+            extendedTbody.appendChild(row);
+          });
+        } else {
+          extendedTbody.innerHTML = '<tr><td colspan="4" class="loading">No extended history available</td></tr>';
+        }
+      }
+      
+      // Create background particles
+      function createParticles() {
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 15;
+        
+        for (let i = 0; i < particleCount; i++) {
+          const particle = document.createElement('div');
+          particle.classList.add('particle');
+          
+          // Random size and position
+          const size = Math.random() * 60 + 10;
+          const posX = Math.random() * 100;
+          const posY = Math.random() * 100;
+          const opacity = Math.random() * 0.1 + 0.05;
+          const duration = Math.random() * 20 + 10;
+          
+          particle.style.width = `${size}px`;
+          particle.style.height = `${size}px`;
+          particle.style.left = `${posX}%`;
+          particle.style.top = `${posY}%`;
+          particle.style.opacity = opacity;
+          particle.style.animationDuration = `${duration}s`;
+          
+          particlesContainer.appendChild(particle);
+        }
+      }
+      
+      // Pagination functions
+      function nextPage() {
+        const totalPages = Math.ceil(state.extendedHistory.length / pageSize);
+        if (currentPage < totalPages - 1) {
+          currentPage++;
+          render();
+        }
+      }
+      
+      function prevPage() {
+        if (currentPage > 0) {
+          currentPage--;
+          render();
+        }
+      }
+
+      // Navigation functionality
+      function setupNavigation() {
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const sections = document.querySelectorAll('.section');
+        
+        navButtons.forEach(button => {
+          button.addEventListener('click', () => {
+            const targetId = button.getAttribute('data-target');
+            
+            // Update active button
+            navButtons.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            
+            // Show target section
+            sections.forEach(section => {
+              section.classList.remove('active');
+              if(section.id === targetId) {
+                section.classList.add('active');
+              }
+            });
+          });
+        });
+      }
+
+      // Initial call to load the page
+      window.onload = function() {
+        setupNavigation();
+        createParticles();
+        
+        // Set up pagination controls
+        document.getElementById('next-page').addEventListener('click', nextPage);
+        document.getElementById('prev-page').addEventListener('click', prevPage);
+        
+        render();
+        updatePrediction();
+        setInterval(updatePrediction, 10000); // Update every 10 seconds
+      };
+    </script>
+  </body>
+</html>
